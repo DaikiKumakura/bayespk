@@ -162,9 +162,9 @@ Details are in
 
 ## Citation
 
-Kumakura, D. (2026). *bayespk: Bayesian Population Pharmacokinetics
-Without Writing Stan* \[Software\]. [DOI:
-10.5281/zenodo.24325845](https://doi.org/10.5281/zenodo.24325845).
+Kumakura, D. (2026). *bayespk: Bayesian population pharmacokinetics
+without writing Stan* \[Computer software\]. Zenodo.
+<https://doi.org/10.5281/zenodo.24325845>
 
 Citation metadata:
 [CITATION.cff](https://daikikumakura.github.io/bayespk/CITATION.cff).

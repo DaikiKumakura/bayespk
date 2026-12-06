@@ -29,8 +29,8 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> 
 #> SAMPLING FOR MODEL 'popk' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 0.000205 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 2.05 seconds.
+#> Chain 1: Gradient evaluation took 0.000184 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.84 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -47,15 +47,15 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> Chain 1: Iteration: 900 / 1000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 1000 / 1000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 4.165 seconds (Warm-up)
-#> Chain 1:                1.505 seconds (Sampling)
-#> Chain 1:                5.67 seconds (Total)
+#> Chain 1:  Elapsed Time: 4.427 seconds (Warm-up)
+#> Chain 1:                1.732 seconds (Sampling)
+#> Chain 1:                6.159 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'popk' NOW (CHAIN 2).
 #> Chain 2: 
-#> Chain 2: Gradient evaluation took 0.000144 seconds
-#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 1.44 seconds.
+#> Chain 2: Gradient evaluation took 9.8e-05 seconds
+#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.98 seconds.
 #> Chain 2: Adjust your expectations accordingly!
 #> Chain 2: 
 #> Chain 2: 
@@ -72,14 +72,15 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> Chain 2: Iteration: 900 / 1000 [ 90%]  (Sampling)
 #> Chain 2: Iteration: 1000 / 1000 [100%]  (Sampling)
 #> Chain 2: 
-#> Chain 2:  Elapsed Time: 4.241 seconds (Warm-up)
-#> Chain 2:                1.373 seconds (Sampling)
-#> Chain 2:                5.614 seconds (Total)
+#> Chain 2:  Elapsed Time: 4.51 seconds (Warm-up)
+#> Chain 2:                1.633 seconds (Sampling)
+#> Chain 2:                6.143 seconds (Total)
 #> Chain 2: 
 #> Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
 #> Running the chains for more iterations may help. See
 #> https://mc-stan.org/misc/warnings.html#bulk-ess
-#> Warning: Smallest effective sample size 197 (bulk) / 374 (tail) < 400.
+#> Warning: R-hat > 1.01 (maximum 1.020) for omega_CL; chains have not mixed. Run longer (iter) before using the results.
+#> Warning: Smallest effective sample size 270 (bulk) / 383 (tail) < 400.
 bpk_diagnostics(fit)
 #> $divergent
 #> [1] 0
@@ -88,22 +89,22 @@ bpk_diagnostics(fit)
 #> [1] 0
 #> 
 #> $ebfmi
-#> [1] 0.5178749 0.5532899
+#> [1] 0.5692273 0.5560232
 #> 
 #> $rhat_max
-#> [1] 1.00662
+#> [1] 1.019594
 #> 
 #> $rhat_high
-#> character(0)
+#> [1] "omega_CL"
 #> 
 #> $chains_apart
 #> character(0)
 #> 
 #> $ess_bulk_min
-#> [1] 196.6288
+#> [1] 270.0508
 #> 
 #> $ess_tail_min
-#> [1] 374.4252
+#> [1] 383.1233
 #> 
 # }
 ```
