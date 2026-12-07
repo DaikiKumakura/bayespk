@@ -67,8 +67,8 @@ fit <- bpk_fit(pk_model("1cmt", "oral", iiv = c("CL", "V")), bpk_example,
 #> 
 #> SAMPLING FOR MODEL 'popk' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 0.000108 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.08 seconds.
+#> Chain 1: Gradient evaluation took 0.000101 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.01 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -85,15 +85,15 @@ fit <- bpk_fit(pk_model("1cmt", "oral", iiv = c("CL", "V")), bpk_example,
 #> Chain 1: Iteration: 900 / 1000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 1000 / 1000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 2.571 seconds (Warm-up)
-#> Chain 1:                1.218 seconds (Sampling)
-#> Chain 1:                3.789 seconds (Total)
+#> Chain 1:  Elapsed Time: 2.565 seconds (Warm-up)
+#> Chain 1:                1.222 seconds (Sampling)
+#> Chain 1:                3.787 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'popk' NOW (CHAIN 2).
 #> Chain 2: 
-#> Chain 2: Gradient evaluation took 9.7e-05 seconds
-#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.97 seconds.
+#> Chain 2: Gradient evaluation took 9.4e-05 seconds
+#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.94 seconds.
 #> Chain 2: Adjust your expectations accordingly!
 #> Chain 2: 
 #> Chain 2: 
@@ -110,9 +110,9 @@ fit <- bpk_fit(pk_model("1cmt", "oral", iiv = c("CL", "V")), bpk_example,
 #> Chain 2: Iteration: 900 / 1000 [ 90%]  (Sampling)
 #> Chain 2: Iteration: 1000 / 1000 [100%]  (Sampling)
 #> Chain 2: 
-#> Chain 2:  Elapsed Time: 2.7 seconds (Warm-up)
-#> Chain 2:                1.185 seconds (Sampling)
-#> Chain 2:                3.885 seconds (Total)
+#> Chain 2:  Elapsed Time: 2.709 seconds (Warm-up)
+#> Chain 2:                1.19 seconds (Sampling)
+#> Chain 2:                3.899 seconds (Total)
 #> Chain 2: 
 #> Warning: R-hat > 1.01 (maximum 1.011) for V; chains have not mixed. Run longer (iter) before using the results.
 #> Warning: Smallest effective sample size 264 (bulk) / 462 (tail) < 400.

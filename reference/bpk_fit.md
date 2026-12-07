@@ -81,8 +81,8 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> 
 #> SAMPLING FOR MODEL 'popk' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 0.000109 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.09 seconds.
+#> Chain 1: Gradient evaluation took 0.000106 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.06 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -99,15 +99,15 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> Chain 1: Iteration: 900 / 1000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 1000 / 1000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 4.43 seconds (Warm-up)
-#> Chain 1:                1.729 seconds (Sampling)
-#> Chain 1:                6.159 seconds (Total)
+#> Chain 1:  Elapsed Time: 4.411 seconds (Warm-up)
+#> Chain 1:                1.734 seconds (Sampling)
+#> Chain 1:                6.145 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'popk' NOW (CHAIN 2).
 #> Chain 2: 
-#> Chain 2: Gradient evaluation took 0.00011 seconds
-#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 1.1 seconds.
+#> Chain 2: Gradient evaluation took 9.1e-05 seconds
+#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.91 seconds.
 #> Chain 2: Adjust your expectations accordingly!
 #> Chain 2: 
 #> Chain 2: 
@@ -124,9 +124,9 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> Chain 2: Iteration: 900 / 1000 [ 90%]  (Sampling)
 #> Chain 2: Iteration: 1000 / 1000 [100%]  (Sampling)
 #> Chain 2: 
-#> Chain 2:  Elapsed Time: 4.506 seconds (Warm-up)
-#> Chain 2:                1.631 seconds (Sampling)
-#> Chain 2:                6.137 seconds (Total)
+#> Chain 2:  Elapsed Time: 4.481 seconds (Warm-up)
+#> Chain 2:                1.629 seconds (Sampling)
+#> Chain 2:                6.11 seconds (Total)
 #> Chain 2: 
 #> Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
 #> Running the chains for more iterations may help. See

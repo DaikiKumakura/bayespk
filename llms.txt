@@ -40,7 +40,11 @@ guide](https://github.com/DaikiKumakura/bayespk/blob/main/README-GUIDE.md)
   and warfarin data.
 - **Results:** The concentration checks agreed within 1e-8 relative
   error; typical parameter estimates differed from FOCEI by about 1–10%.
-- **Limitations:** Sparse oral two-compartment fits can mix slowly. The
+- **Limitations:** Sparse oral two-compartment fits can mix slowly.
+  Sparse oral data can also give two equally good modes in which KA and
+  the disposition rate swap (flip-flop); if the fit warns that chains
+  are apart, use `pk_model(ka_faster = TRUE)` when absorption is known
+  to be faster than distribution, or an informative prior on KA. The
   log-error and censoring scenario showed a small rank imbalance.
 - **Reproduction:**
   [inst/validation/README.md](https://github.com/DaikiKumakura/bayespk/blob/main/inst/validation/README.md).

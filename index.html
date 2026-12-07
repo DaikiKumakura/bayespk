@@ -108,7 +108,7 @@
 <li>
 <strong>Results:</strong> The concentration checks agreed within 1e-8 relative error; typical parameter estimates differed from FOCEI by about 1–10%.</li>
 <li>
-<strong>Limitations:</strong> Sparse oral two-compartment fits can mix slowly. The log-error and censoring scenario showed a small rank imbalance.</li>
+<strong>Limitations:</strong> Sparse oral two-compartment fits can mix slowly. Sparse oral data can also give two equally good modes in which KA and the disposition rate swap (flip-flop); if the fit warns that chains are apart, use <code>pk_model(ka_faster = TRUE)</code> when absorption is known to be faster than distribution, or an informative prior on KA. The log-error and censoring scenario showed a small rank imbalance.</li>
 <li>
 <strong>Reproduction:</strong> <a href="https://github.com/DaikiKumakura/bayespk/blob/main/inst/validation/README.md" class="external-link">inst/validation/README.md</a>.</li>
 </ul>

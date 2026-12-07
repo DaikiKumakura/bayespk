@@ -87,8 +87,8 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> 
 #> SAMPLING FOR MODEL 'popk' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 0.000106 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.06 seconds.
+#> Chain 1: Gradient evaluation took 0.000107 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.07 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -105,15 +105,15 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> Chain 1: Iteration: 900 / 1000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 1000 / 1000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 4.444 seconds (Warm-up)
-#> Chain 1:                1.73 seconds (Sampling)
-#> Chain 1:                6.174 seconds (Total)
+#> Chain 1:  Elapsed Time: 4.415 seconds (Warm-up)
+#> Chain 1:                1.728 seconds (Sampling)
+#> Chain 1:                6.143 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'popk' NOW (CHAIN 2).
 #> Chain 2: 
-#> Chain 2: Gradient evaluation took 9.7e-05 seconds
-#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.97 seconds.
+#> Chain 2: Gradient evaluation took 9.3e-05 seconds
+#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.93 seconds.
 #> Chain 2: Adjust your expectations accordingly!
 #> Chain 2: 
 #> Chain 2: 
@@ -130,9 +130,9 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> Chain 2: Iteration: 900 / 1000 [ 90%]  (Sampling)
 #> Chain 2: Iteration: 1000 / 1000 [100%]  (Sampling)
 #> Chain 2: 
-#> Chain 2:  Elapsed Time: 4.508 seconds (Warm-up)
+#> Chain 2:  Elapsed Time: 4.484 seconds (Warm-up)
 #> Chain 2:                1.633 seconds (Sampling)
-#> Chain 2:                6.141 seconds (Total)
+#> Chain 2:                6.117 seconds (Total)
 #> Chain 2: 
 #> Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
 #> Running the chains for more iterations may help. See
