@@ -48,8 +48,8 @@ test_that("unsupported data are refused", {
   m <- pk_model("1cmt")
   bad <- nm
   bad$WT[3] <- 75
-  expect_error(bayespk:::prepare_data(pk_model("1cmt", covariates = list(CL ~ (WT / 70)^0.75)), bad),
-               "changes within subject")
+  # Time-varying covariates are supported: the change starts a new segment.
+  expect_true(suppressMessages(bayespk:::prepare_data(pk_model("1cmt", covariates = list(CL ~ (WT / 70)^0.75)), bad))$tv)
   ss <- nm
   ss$SS <- 0
   ss$SS[2] <- 2
