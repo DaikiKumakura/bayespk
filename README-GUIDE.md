@@ -119,10 +119,12 @@ reference](https://daikikumakura.github.io/bayespk/reference/) ·
   `CL`, `V1`, `Q`, `V2`) and `KA`; for oral dosing they are apparent
   values (divided by bioavailability).
 - **Variability:** log-normal between-subject variability on any
-  parameter, optionally correlated.
+  parameter, optionally correlated, and inter-occasion variability
+  (`iov = "CL"` with an `OCC` column).
 - **Covariates:** `CL ~ (WT / 70)^0.75` (fixed exponent),
   `CL ~ (WT / 70)^b_wt` (estimated), `CL ~ exp(b_age * (AGE - 40))`,
-  `CL ~ (SEX == 1)^b_sex`.
+  `CL ~ (SEX == 1)^b_sex`. Covariates may change within a subject (the
+  value on a record applies from that time onwards).
 - **Residual error:** additive, proportional, combined, or additive on
   the log scale.
 - **Flip-flop:** in oral models, `ka_faster = TRUE` keeps the typical KA
@@ -130,8 +132,12 @@ reference](https://daikikumakura.github.io/bayespk/reference/) ·
   distribution (off by default).
 
 Not in this version: user-written ODE models, Michaelis–Menten or
-target-mediated elimination, inter-occasion variability, time-varying
-covariates and pharmacodynamics.
+target-mediated elimination and pharmacodynamics.
+
+With time-varying covariates or inter-occasion variability,
+concentrations are computed exactly by stepping the compartment amounts
+through the events (matrix exponentials), which is slower than the
+closed-form superposition used otherwise.
 
 ## Getting help
 

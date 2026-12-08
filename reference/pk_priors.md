@@ -4,9 +4,11 @@ Named arguments set priors: structural parameters
 (`CL = lognormal(...)`), estimated covariate effects by their names
 (`b_wt = normal(...)`), the standard deviation of between-subject
 variability per parameter (`omega_CL = half_normal(...)`) or for all
-(`omega = half_normal(...)`), residual error (`sigma_add`, `sigma_prop`,
-or `sigma_log` for log-scale error) and the LKJ shape for correlations
-(`lkj = 2`). Anything not given gets a default, shown by
+(`omega = half_normal(...)`), the same for inter-occasion variability
+(`omega_iov_CL`, `omega_iov`; default `half_normal(0.5)`), residual
+error (`sigma_add`, `sigma_prop`, or `sigma_log` for log-scale error)
+and the LKJ shape for correlations (`lkj = 2`). Anything not given gets
+a default, shown by
 [`bpk_fit()`](https://daikikumakura.github.io/bayespk/reference/bpk_fit.md)
 and stored in the fit.
 

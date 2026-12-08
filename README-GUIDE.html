@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">bayespk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -130,14 +130,15 @@
 <ul><li>
 <strong>Models:</strong> linear 1- and 2-compartment; IV bolus, zero-order infusion (<code>RATE</code>) and first-order oral absorption. Parameters <code>CL</code>, <code>V</code> (or <code>CL</code>, <code>V1</code>, <code>Q</code>, <code>V2</code>) and <code>KA</code>; for oral dosing they are apparent values (divided by bioavailability).</li>
 <li>
-<strong>Variability:</strong> log-normal between-subject variability on any parameter, optionally correlated.</li>
+<strong>Variability:</strong> log-normal between-subject variability on any parameter, optionally correlated, and inter-occasion variability (<code>iov = "CL"</code> with an <code>OCC</code> column).</li>
 <li>
-<strong>Covariates:</strong> <code>CL ~ (WT / 70)^0.75</code> (fixed exponent), <code>CL ~ (WT / 70)^b_wt</code> (estimated), <code>CL ~ exp(b_age * (AGE - 40))</code>, <code>CL ~ (SEX == 1)^b_sex</code>.</li>
+<strong>Covariates:</strong> <code>CL ~ (WT / 70)^0.75</code> (fixed exponent), <code>CL ~ (WT / 70)^b_wt</code> (estimated), <code>CL ~ exp(b_age * (AGE - 40))</code>, <code>CL ~ (SEX == 1)^b_sex</code>. Covariates may change within a subject (the value on a record applies from that time onwards).</li>
 <li>
 <strong>Residual error:</strong> additive, proportional, combined, or additive on the log scale.</li>
 <li>
 <strong>Flip-flop:</strong> in oral models, <code>ka_faster = TRUE</code> keeps the typical KA above the disposition rate when absorption is known to be faster than distribution (off by default).</li>
-</ul><p>Not in this version: user-written ODE models, Michaelis–Menten or target-mediated elimination, inter-occasion variability, time-varying covariates and pharmacodynamics.</p>
+</ul><p>Not in this version: user-written ODE models, Michaelis–Menten or target-mediated elimination and pharmacodynamics.</p>
+<p>With time-varying covariates or inter-occasion variability, concentrations are computed exactly by stepping the compartment amounts through the events (matrix exponentials), which is slower than the closed-form superposition used otherwise.</p>
 </div>
 <div class="section level2">
 <h2 id="getting-help">Getting help<a class="anchor" aria-label="anchor" href="#getting-help"></a></h2>

@@ -15,7 +15,8 @@ pk_model(
   error = c("proportional", "additive", "combined", "log"),
   covariates = list(),
   correlated = FALSE,
-  ka_faster = FALSE
+  ka_faster = FALSE,
+  iov = NULL
 )
 ```
 
@@ -47,7 +48,9 @@ pk_model(
   (estimated exponent named `b_wt`), `CL ~ exp(b_age * (AGE - 40))`
   (estimated) or `CL ~ (SEX == 1)^b_sex` (estimated effect of a
   category). Terms can be multiplied:
-  `CL ~ (WT / 70)^0.75 * (CRCL / 100)^b_crcl`.
+  `CL ~ (WT / 70)^0.75 * (CRCL / 100)^b_crcl`. Covariates may change
+  within a subject: the value on a record applies from that record's
+  time until the next change (missing values are carried forward).
 
 - correlated:
 
@@ -63,6 +66,14 @@ pk_model(
   faster than distribution; it is wrong for flip-flop drugs such as many
   extended-release forms. The prior density on KA is kept and set to
   zero for KA \<= rate (not renormalised). Default `FALSE`.
+
+- iov:
+
+  Character vector of parameters with log-normal inter-occasion
+  variability. Needs an `OCC` column in the data: the occasion of each
+  record, which applies from that record's time onwards. Each occasion
+  of each subject gets its own effect with standard deviation
+  `omega_iov_<par>`.
 
 ## Value
 

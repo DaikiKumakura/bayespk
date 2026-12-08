@@ -5,7 +5,14 @@ of the fitted subjects. With `regimen`, simulates concentrations for
 that regimen: `type = "population"` draws new subjects from the
 estimated between-subject distribution, `type = "typical"` uses the
 typical subject. Predictions are computed in R from posterior draws with
-the closed-form solutions; no refit is needed.
+the closed-form solutions; no refit is needed. For fits whose parameters
+change over time (time-varying covariates or inter-occasion
+variability), individual predictions are recomputed by the fitted Stan
+program
+([`rstan::gqs()`](https://mc-stan.org/rstan/reference/stanmodel-method-gqs.html))
+with each subject's own covariate history and occasions. Regimen
+predictions use constant covariates; with inter-occasion variability,
+`type = "population"` adds one new occasion effect per draw.
 
 ## Usage
 
@@ -87,8 +94,8 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> 
 #> SAMPLING FOR MODEL 'popk' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 0.000107 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.07 seconds.
+#> Chain 1: Gradient evaluation took 0.000159 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.59 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -105,15 +112,15 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> Chain 1: Iteration: 900 / 1000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 1000 / 1000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 4.415 seconds (Warm-up)
-#> Chain 1:                1.728 seconds (Sampling)
-#> Chain 1:                6.143 seconds (Total)
+#> Chain 1:  Elapsed Time: 8.124 seconds (Warm-up)
+#> Chain 1:                3.008 seconds (Sampling)
+#> Chain 1:                11.132 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'popk' NOW (CHAIN 2).
 #> Chain 2: 
-#> Chain 2: Gradient evaluation took 9.3e-05 seconds
-#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.93 seconds.
+#> Chain 2: Gradient evaluation took 0.000145 seconds
+#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 1.45 seconds.
 #> Chain 2: Adjust your expectations accordingly!
 #> Chain 2: 
 #> Chain 2: 
@@ -130,9 +137,9 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> Chain 2: Iteration: 900 / 1000 [ 90%]  (Sampling)
 #> Chain 2: Iteration: 1000 / 1000 [100%]  (Sampling)
 #> Chain 2: 
-#> Chain 2:  Elapsed Time: 4.484 seconds (Warm-up)
-#> Chain 2:                1.633 seconds (Sampling)
-#> Chain 2:                6.117 seconds (Total)
+#> Chain 2:  Elapsed Time: 8.242 seconds (Warm-up)
+#> Chain 2:                2.854 seconds (Sampling)
+#> Chain 2:                11.096 seconds (Total)
 #> Chain 2: 
 #> Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
 #> Running the chains for more iterations may help. See

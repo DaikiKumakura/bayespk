@@ -68,9 +68,16 @@ in the model. `"."` is read as missing. Doses are records with
 `EVID == 1` (or `AMT > 0` when `EVID` is absent); observations are
 records with `EVID == 0`, `MDV != 1` and a non-missing `DV`.
 Observations at or before the first dose of a subject are dropped with a
-message. Not supported in this version: steady-state records, reset
-events, modelled rates, time-varying covariates and below-quantification
-records.
+message. `SS = 1` with `II` gives steady-state doses, `CENS = 1` marks
+observations below the quantification limit (Beal's M3) and `OCC` gives
+occasions for inter-occasion variability. Covariates may change within a
+subject. Not supported: reset events (EVID 3 or 4) and modelled rates.
+
+When covariates change over time or the model has inter-occasion
+variability, parameters are piecewise constant and the concentrations
+are computed exactly by stepping the compartment amounts through the
+events with matrix exponentials; this is slower than the closed-form
+superposition used otherwise.
 
 ## Examples
 
@@ -81,8 +88,8 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> 
 #> SAMPLING FOR MODEL 'popk' NOW (CHAIN 1).
 #> Chain 1: 
-#> Chain 1: Gradient evaluation took 0.000106 seconds
-#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.06 seconds.
+#> Chain 1: Gradient evaluation took 0.000161 seconds
+#> Chain 1: 1000 transitions using 10 leapfrog steps per transition would take 1.61 seconds.
 #> Chain 1: Adjust your expectations accordingly!
 #> Chain 1: 
 #> Chain 1: 
@@ -99,15 +106,15 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> Chain 1: Iteration: 900 / 1000 [ 90%]  (Sampling)
 #> Chain 1: Iteration: 1000 / 1000 [100%]  (Sampling)
 #> Chain 1: 
-#> Chain 1:  Elapsed Time: 4.411 seconds (Warm-up)
-#> Chain 1:                1.734 seconds (Sampling)
-#> Chain 1:                6.145 seconds (Total)
+#> Chain 1:  Elapsed Time: 8.116 seconds (Warm-up)
+#> Chain 1:                3.005 seconds (Sampling)
+#> Chain 1:                11.121 seconds (Total)
 #> Chain 1: 
 #> 
 #> SAMPLING FOR MODEL 'popk' NOW (CHAIN 2).
 #> Chain 2: 
-#> Chain 2: Gradient evaluation took 9.1e-05 seconds
-#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 0.91 seconds.
+#> Chain 2: Gradient evaluation took 0.000145 seconds
+#> Chain 2: 1000 transitions using 10 leapfrog steps per transition would take 1.45 seconds.
 #> Chain 2: Adjust your expectations accordingly!
 #> Chain 2: 
 #> Chain 2: 
@@ -124,9 +131,9 @@ fit <- bpk_fit(mod, bpk_example, chains = 2, iter = 1000, seed = 1)
 #> Chain 2: Iteration: 900 / 1000 [ 90%]  (Sampling)
 #> Chain 2: Iteration: 1000 / 1000 [100%]  (Sampling)
 #> Chain 2: 
-#> Chain 2:  Elapsed Time: 4.481 seconds (Warm-up)
-#> Chain 2:                1.629 seconds (Sampling)
-#> Chain 2:                6.11 seconds (Total)
+#> Chain 2:  Elapsed Time: 8.263 seconds (Warm-up)
+#> Chain 2:                2.852 seconds (Sampling)
+#> Chain 2:                11.115 seconds (Total)
 #> Chain 2: 
 #> Warning: Bulk Effective Samples Size (ESS) is too low, indicating posterior means and medians may be unreliable.
 #> Running the chains for more iterations may help. See

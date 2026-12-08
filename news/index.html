@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">bayespk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,6 +50,14 @@
       <small>Source: <a href="https://github.com/DaikiKumakura/bayespk/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="bayespk-development-version">bayespk (development version)<a class="anchor" aria-label="anchor" href="#bayespk-development-version"></a></h2>
+<ul><li>Inter-occasion variability: <code>pk_model(iov = c("CL", ...))</code> with an <code>OCC</code> column in the data. Each occasion of each subject has a log-normal effect with standard deviation <code>omega_iov_&lt;par&gt;</code> (default prior <code>half_normal(0.5)</code>, set with <code>pk_priors(omega_iov = ...)</code>).</li>
+<li>Time-varying covariates: a covariate may change within a subject; the value on a record applies from that record’s time until the next change, and missing values are carried forward.</li>
+<li>With either feature, parameters are piecewise constant and concentrations are computed exactly by stepping the compartment amounts through the events with matrix exponentials (tested against the closed form and against an ODE solution). Fits without them use the closed-form superposition as before.</li>
+<li>
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> for such fits recomputes individual predictions with the fitted Stan program (<code><a href="https://mc-stan.org/rstan/reference/stanmodel-method-gqs.html" class="external-link">rstan::gqs()</a></code>); regimen predictions with <code>type = "population"</code> add one new occasion effect per draw.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="bayespk-020">bayespk 0.2.0<a class="anchor" aria-label="anchor" href="#bayespk-020"></a></h2>
 <ul><li>

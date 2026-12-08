@@ -11,7 +11,7 @@ the structure selects one of the precompiled closed-form models."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">bayespk</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,7 +70,8 @@ the structure selects one of the precompiled closed-form models.</p>
 <span>  error <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"proportional"</span>, <span class="st">"additive"</span>, <span class="st">"combined"</span>, <span class="st">"log"</span><span class="op">)</span>,</span>
 <span>  covariates <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  correlated <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  ka_faster <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  ka_faster <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  iov <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -102,7 +103,9 @@ or <code>"log"</code> (additive on the log scale; DV must be positive).</p></dd>
 <code>CL ~ (WT / 70)^0.75</code> (fixed exponent), <code>CL ~ (WT / 70)^b_wt</code> (estimated
 exponent named <code>b_wt</code>), <code>CL ~ exp(b_age * (AGE - 40))</code> (estimated) or
 <code>CL ~ (SEX == 1)^b_sex</code> (estimated effect of a category). Terms can be
-multiplied: <code>CL ~ (WT / 70)^0.75 * (CRCL / 100)^b_crcl</code>.</p></dd>
+multiplied: <code>CL ~ (WT / 70)^0.75 * (CRCL / 100)^b_crcl</code>. Covariates may
+change within a subject: the value on a record applies from that record's
+time until the next change (missing values are carried forward).</p></dd>
 
 
 <dt id="arg-correlated">correlated<a class="anchor" aria-label="anchor" href="#arg-correlated"></a></dt>
@@ -119,6 +122,13 @@ than distribution; it is wrong for flip-flop drugs such as many
 extended-release forms. The prior density on KA is kept and set to zero for KA &lt;= rate
 (not renormalised).
 Default <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-iov">iov<a class="anchor" aria-label="anchor" href="#arg-iov"></a></dt>
+<dd><p>Character vector of parameters with log-normal inter-occasion
+variability. Needs an <code>OCC</code> column in the data: the occasion of each
+record, which applies from that record's time onwards. Each occasion of
+each subject gets its own effect with standard deviation <code>omega_iov_&lt;par&gt;</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
