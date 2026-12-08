@@ -17,6 +17,8 @@ Named arguments set priors: structural parameters (\code{CL = lognormal(...)}),
 estimated covariate effects by their names (\code{b_wt = normal(...)}), the
 standard deviation of between-subject variability per parameter
 (\code{omega_CL = half_normal(...)}) or for all (\code{omega = half_normal(...)}),
+the same for inter-occasion variability (\code{omega_iov_CL}, \code{omega_iov};
+default \code{half_normal(0.5)}),
 residual error (\code{sigma_add}, \code{sigma_prop}, or \code{sigma_log} for log-scale
 error) and the LKJ shape for correlations (\code{lkj = 2}). Anything not given
 gets a default, shown by \code{\link[=bpk_fit]{bpk_fit()}} and stored in the fit.

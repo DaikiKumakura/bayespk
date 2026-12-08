@@ -11,7 +11,8 @@ pk_model(
   error = c("proportional", "additive", "combined", "log"),
   covariates = list(),
   correlated = FALSE,
-  ka_faster = FALSE
+  ka_faster = FALSE,
+  iov = NULL
 )
 }
 \arguments{
@@ -30,7 +31,9 @@ or \code{"log"} (additive on the log scale; DV must be positive).}
 \code{CL ~ (WT / 70)^0.75} (fixed exponent), \code{CL ~ (WT / 70)^b_wt} (estimated
 exponent named \code{b_wt}), \code{CL ~ exp(b_age * (AGE - 40))} (estimated) or
 \code{CL ~ (SEX == 1)^b_sex} (estimated effect of a category). Terms can be
-multiplied: \code{CL ~ (WT / 70)^0.75 * (CRCL / 100)^b_crcl}.}
+multiplied: \code{CL ~ (WT / 70)^0.75 * (CRCL / 100)^b_crcl}. Covariates may
+change within a subject: the value on a record applies from that record's
+time until the next change (missing values are carried forward).}
 
 \item{correlated}{Logical; estimate correlations between the random effects.}
 
@@ -43,6 +46,11 @@ than distribution; it is wrong for flip-flop drugs such as many
 extended-release forms. The prior density on KA is kept and set to zero for KA <= rate
 (not renormalised).
 Default \code{FALSE}.}
+
+\item{iov}{Character vector of parameters with log-normal inter-occasion
+variability. Needs an \code{OCC} column in the data: the occasion of each
+record, which applies from that record's time onwards. Each occasion of
+each subject gets its own effect with standard deviation \verb{omega_iov_<par>}.}
 }
 \value{
 An object of class \code{bpk_model}.

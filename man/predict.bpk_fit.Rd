@@ -53,7 +53,12 @@ the fitted subjects. With \code{regimen}, simulates concentrations for that
 regimen: \code{type = "population"} draws new subjects from the estimated
 between-subject distribution, \code{type = "typical"} uses the typical subject.
 Predictions are computed in R from posterior draws with the closed-form
-solutions; no refit is needed.
+solutions; no refit is needed. For fits whose parameters change over time
+(time-varying covariates or inter-occasion variability), individual
+predictions are recomputed by the fitted Stan program
+(\code{\link[rstan:stanmodel-method-gqs]{rstan::gqs()}}) with each subject's own covariate history and occasions.
+Regimen predictions use constant covariates; with inter-occasion
+variability, \code{type = "population"} adds one new occasion effect per draw.
 }
 \examples{
 \donttest{

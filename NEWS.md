@@ -1,3 +1,10 @@
+# bayespk (development version)
+
+* Inter-occasion variability: `pk_model(iov = c("CL", ...))` with an `OCC` column in the data. Each occasion of each subject has a log-normal effect with standard deviation `omega_iov_<par>` (default prior `half_normal(0.5)`, set with `pk_priors(omega_iov = ...)`).
+* Time-varying covariates: a covariate may change within a subject; the value on a record applies from that record's time until the next change, and missing values are carried forward.
+* With either feature, parameters are piecewise constant and concentrations are computed exactly by stepping the compartment amounts through the events with matrix exponentials (tested against the closed form and against an ODE solution). Fits without them use the closed-form superposition as before.
+* `predict()` for such fits recomputes individual predictions with the fitted Stan program (`rstan::gqs()`); regimen predictions with `type = "population"` add one new occasion effect per draw.
+
 # bayespk 0.2.0
 
 * **Bug fix:** with `error = "log"`, the likelihood compared the untransformed DV with log(concentration), so log-scale fits in 0.1.0 and 0.1.1 were wrong. DV is now log-transformed. A recovery test and a simulation-based calibration scenario with log-scale error were added.

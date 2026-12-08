@@ -46,9 +46,17 @@ Data columns (case-insensitive): \code{ID}, \code{TIME}, \code{DV}, \code{AMT} (
 the model. \code{"."} is read as missing. Doses are records with \code{EVID == 1}
 (or \code{AMT > 0} when \code{EVID} is absent); observations are records with
 \code{EVID == 0}, \code{MDV != 1} and a non-missing \code{DV}. Observations at or before
-the first dose of a subject are dropped with a message. Not supported in
-this version: steady-state records, reset events, modelled rates,
-time-varying covariates and below-quantification records.
+the first dose of a subject are dropped with a message. \code{SS = 1} with \code{II}
+gives steady-state doses, \code{CENS = 1} marks observations below the
+quantification limit (Beal's M3) and \code{OCC} gives occasions for
+inter-occasion variability. Covariates may change within a subject.
+Not supported: reset events (EVID 3 or 4) and modelled rates.
+
+When covariates change over time or the model has inter-occasion
+variability, parameters are piecewise constant and the concentrations are
+computed exactly by stepping the compartment amounts through the events
+with matrix exponentials; this is slower than the closed-form
+superposition used otherwise.
 }
 \examples{
 \donttest{

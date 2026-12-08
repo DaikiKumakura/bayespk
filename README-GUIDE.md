@@ -86,12 +86,14 @@ plot(a, compare = b, log = TRUE, labels = c("500 mg every 12 h", "1000 mg every 
 
 
 - **Models:** linear 1- and 2-compartment; IV bolus, zero-order infusion (`RATE`) and first-order oral absorption. Parameters `CL`, `V` (or `CL`, `V1`, `Q`, `V2`) and `KA`; for oral dosing they are apparent values (divided by bioavailability).
-- **Variability:** log-normal between-subject variability on any parameter, optionally correlated.
-- **Covariates:** `CL ~ (WT / 70)^0.75` (fixed exponent), `CL ~ (WT / 70)^b_wt` (estimated), `CL ~ exp(b_age * (AGE - 40))`, `CL ~ (SEX == 1)^b_sex`.
+- **Variability:** log-normal between-subject variability on any parameter, optionally correlated, and inter-occasion variability (`iov = "CL"` with an `OCC` column).
+- **Covariates:** `CL ~ (WT / 70)^0.75` (fixed exponent), `CL ~ (WT / 70)^b_wt` (estimated), `CL ~ exp(b_age * (AGE - 40))`, `CL ~ (SEX == 1)^b_sex`. Covariates may change within a subject (the value on a record applies from that time onwards).
 - **Residual error:** additive, proportional, combined, or additive on the log scale.
 - **Flip-flop:** in oral models, `ka_faster = TRUE` keeps the typical KA above the disposition rate when absorption is known to be faster than distribution (off by default).
 
-Not in this version: user-written ODE models, Michaelis–Menten or target-mediated elimination, inter-occasion variability, time-varying covariates and pharmacodynamics.
+Not in this version: user-written ODE models, Michaelis–Menten or target-mediated elimination and pharmacodynamics.
+
+With time-varying covariates or inter-occasion variability, concentrations are computed exactly by stepping the compartment amounts through the events (matrix exponentials), which is slower than the closed-form superposition used otherwise.
 
 
 ## Getting help

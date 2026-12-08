@@ -5,7 +5,12 @@
 #' regimen: `type = "population"` draws new subjects from the estimated
 #' between-subject distribution, `type = "typical"` uses the typical subject.
 #' Predictions are computed in R from posterior draws with the closed-form
-#' solutions; no refit is needed.
+#' solutions; no refit is needed. For fits whose parameters change over time
+#' (time-varying covariates or inter-occasion variability), individual
+#' predictions are recomputed by the fitted Stan program
+#' ([rstan::gqs()]) with each subject's own covariate history and occasions.
+#' Regimen predictions use constant covariates; with inter-occasion
+#' variability, `type = "population"` adds one new occasion effect per draw.
 #'
 #' @param object A `bpk_fit`.
 #' @param regimen Optional dosing regimen from [dose_regimen()].
@@ -41,7 +46,8 @@ predict.bpk_fit <- function(object, regimen = NULL, times = NULL,
   ex <- rstan::extract(object$stanfit, pars = c("log_par", "log_theta", "sigma",
                                                 if (object$stan_data$n_beta) "beta",
                                                 if (length(m$iiv)) "omega",
-                                                if (m$correlated) "L_corr"))
+                                                if (m$correlated) "L_corr",
+                                                if (length(m$iov)) "omega_iov"))
   total <- dim(ex$log_theta)[1]
   draws <- if (ndraws >= total) seq_len(total) else sort(sample.int(total, ndraws))
   qtab <- function(mat) {
@@ -69,6 +75,10 @@ predict.bpk_fit <- function(object, regimen = NULL, times = NULL,
     } else {
       expand <- lapply(seq_len(object$prep$N), function(i) data.frame(sid = i, time = times, dv = NA_real_))
       do.call(rbind, expand)
+    }
+    if (isTRUE(object$stan_data$tv == 1)) {
+      res <- predict_events(object, grid, ndraws, residual, probs)
+      return(new_prediction(res, "individual", probs))
     }
     out <- matrix(NA_real_, length(draws), nrow(grid))
     for (i in seq_len(object$prep$N)) {
@@ -124,6 +134,12 @@ predict.bpk_fit <- function(object, regimen = NULL, times = NULL,
       lp[s, idx] <- lp[s, idx] + eta
     }
   }
+  if (type == "population" && length(m$iov)) {
+    idx <- match(m$iov, pars)
+    for (q in seq_along(idx)) {
+      lp[, idx[q]] <- lp[, idx[q]] + stats::rnorm(length(draws), 0, ex$omega_iov[draws, q])
+    }
+  }
   par <- lapply(seq_along(pars), function(k) exp(lp[, k]))
   names(par) <- pars
   out <- matrix(NA_real_, length(draws), length(times))
@@ -141,4 +157,37 @@ predict.bpk_fit <- function(object, regimen = NULL, times = NULL,
 new_prediction <- function(x, kind, probs, regimen = NULL) {
   structure(x, class = c("bpk_prediction", "data.frame"), kind = kind, probs = probs,
             regimen = regimen)
+}
+
+# Individual predictions for fits with parameters that change over time: the
+# Stan program's own event stepping, run as standalone generated quantities.
+predict_events <- function(object, grid, ndraws, residual, probs) {
+  m <- object$model
+  prep <- object$prep
+  prep$obs <- data.frame(sid = grid$sid, time = grid$time, dv = 1, cens = 0)
+  sd <- object$stan_data
+  sd[c("n_obs", "obs_id", "obs_time", "dv", "cens")] <- list(
+    nrow(grid), array(as.integer(grid$sid), nrow(grid)), array(grid$time, nrow(grid)),
+    array(1, nrow(grid)), array(0L, nrow(grid)))
+  sd[names(segment_data(m, prep))] <- segment_data(m, prep)
+  sd$want_ipred <- 1L
+  dm <- as.matrix(object$stanfit)
+  rows <- if (ndraws >= nrow(dm)) seq_len(nrow(dm)) else sort(sample.int(nrow(dm), ndraws))
+  dm <- dm[rows, , drop = FALSE]
+  utils::capture.output(gq <- rstan::gqs(stanmodels$popk, data = sd, draws = dm))
+  out <- rstan::extract(gq, pars = "ipred")$ipred
+  out <- matrix(out, nrow(dm))
+  if (residual) {
+    s1 <- dm[, "sigma[1]"]
+    s2 <- if ("sigma[2]" %in% colnames(dm)) dm[, "sigma[2]"] else 0
+    n <- length(out)
+    out[] <- switch(m$error,
+                    additive = out + stats::rnorm(n, 0, s1),
+                    proportional = out * (1 + stats::rnorm(n, 0, s1)),
+                    combined = out + stats::rnorm(n, 0, sqrt(s1^2 + (s2 * out)^2)),
+                    log = out * exp(stats::rnorm(n, 0, s1)))
+  }
+  q <- t(apply(out, 2, stats::quantile, probs = probs, names = FALSE))
+  colnames(q) <- paste0("q", probs * 100)
+  data.frame(ID = prep$ids[grid$sid], TIME = grid$time, DV = grid$dv, q)
 }

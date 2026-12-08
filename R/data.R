@@ -109,21 +109,71 @@ prepare_data <- function(model, data) {
             "are handled by Beal's M3 method.")
   }
 
-  # Covariates must be constant within subject.
+  # Covariates and occasions: the value on a record applies from that
+  # record's time until the next change. Missing values are carried forward
+  # (and backward before the first non-missing value).
   vars <- unique(model$covariates$var)
-  cov <- data.frame(row.names = seq_along(keep))
-  for (v in vars) {
+  iov <- if (is.null(model$iov)) character() else model$iov
+  if (length(iov) && !"OCC" %in% names(data)) {
+    stop("Inter-occasion variability (`iov`) needs an OCC column in `data`.", call. = FALSE)
+  }
+  tvcols <- c(vars, if (length(iov)) "OCC")
+  rec <- data.frame(sid = new_index[sid], time = time, ord = seq_along(sid))
+  vals <- list()
+  for (v in tvcols) {
     if (!v %in% names(data)) stop("Covariate ", v, " is not in `data`.", call. = FALSE)
     x <- data[[v]]
-    per <- split(x, sid)[as.character(keep)]
-    nonconst <- vapply(per, function(z) length(unique(z[!is.na(z)])) > 1, logical(1))
-    if (any(nonconst)) {
-      stop("Covariate ", v, " changes within subject; time-varying covariates are not supported in this version.", call. = FALSE)
-    }
-    val <- vapply(per, function(z) { z <- z[!is.na(z)]; if (length(z)) as.character(z[1]) else NA_character_ }, character(1))
-    if (anyNA(val)) stop("Covariate ", v, " is missing for some subjects.", call. = FALSE)
-    cov[[v]] <- if (model$covariates$type[match(v, model$covariates$var)] == "cat") val else as.numeric(val)
+    x <- trimws(as.character(x))
+    x[x %in% c(".", "")] <- NA
+    vals[[v]] <- x
   }
+  keep_rec <- !is.na(rec$sid)
+  rec <- rec[keep_rec, , drop = FALSE]
+  vals <- lapply(vals, function(x) x[keep_rec])
+  o <- order(rec$sid, rec$time, rec$ord)
+  rec <- rec[o, , drop = FALSE]
+  vals <- lapply(vals, function(x) x[o])
+  fill <- function(x, g) {
+    unsplit(lapply(split(x, g), function(z) {
+      if (all(is.na(z))) return(z)
+      idx <- cummax(ifelse(is.na(z), 0L, seq_along(z)))
+      first <- which(!is.na(z))[1]
+      idx[idx == 0L] <- first
+      z[idx]
+    }), g)
+  }
+  for (v in tvcols) {
+    vals[[v]] <- fill(vals[[v]], rec$sid)
+    if (anyNA(vals[[v]])) stop("Covariate ", v, " is missing for some subjects.", call. = FALSE)
+    if (v != "OCC" && model$covariates$type[match(v, model$covariates$var)] != "cat") {
+      vals[[v]] <- read_numeric(vals[[v]], v)
+    }
+  }
+  # Last record at each time of a subject, then a new segment where any value changes.
+  last_at <- !duplicated(data.frame(rec$sid, rec$time), fromLast = TRUE)
+  rec <- rec[last_at, , drop = FALSE]
+  vals <- lapply(vals, function(x) x[last_at])
+  key <- if (length(tvcols)) do.call(paste, c(lapply(vals, as.character), sep = "")) else rep("", nrow(rec))
+  new_seg <- c(TRUE, rec$sid[-1] != rec$sid[-nrow(rec)] | key[-1] != key[-nrow(rec)])
+  seg <- data.frame(sid = rec$sid[new_seg], start = rec$time[new_seg])
+  seg$start[!duplicated(seg$sid)] <- -Inf
+  for (v in tvcols) seg[[v]] <- vals[[v]][new_seg]
+  seg$occ <- 0L
+  if (length(iov)) {
+    occ_key <- paste(seg$sid, seg$OCC, sep = "")
+    seg$occ <- match(occ_key, unique(occ_key))
+    n_per <- tapply(seg$OCC, seg$sid, function(z) length(unique(z)))
+    if (all(n_per < 2)) {
+      warning("Every subject has a single occasion, so inter-occasion and between-subject ",
+              "variability cannot be separated.", call. = FALSE)
+    }
+  }
+  seg <- seg[order(seg$sid, seg$start), , drop = FALSE]
+  tv <- length(iov) > 0 || anyDuplicated(seg$sid) > 0
+  # Subject-level covariates: the values of each subject's first segment.
+  first <- seg[!duplicated(seg$sid), , drop = FALSE]
+  cov <- data.frame(row.names = seq_along(keep))
+  for (v in vars) cov[[v]] <- first[[v]][match(seq_along(keep), first$sid)]
 
   N <- length(keep)
   starts <- ends <- integer(N)
@@ -139,7 +189,7 @@ prepare_data <- function(model, data) {
   }
   if (any(ends == 0L)) stop("Some subjects with observations have no dose.", call. = FALSE)
 
-  list(obs = obs, dose = dose, cov = cov, ids = ids[keep], N = N,
+  list(obs = obs, dose = dose, cov = cov, seg = seg, tv = tv, ids = ids[keep], N = N,
        dose_start = starts, dose_end = ends,
        n_early = n_early, dropped = ids[dropped])
 }

@@ -20,8 +20,14 @@
 #'   `CL ~ (WT / 70)^0.75` (fixed exponent), `CL ~ (WT / 70)^b_wt` (estimated
 #'   exponent named `b_wt`), `CL ~ exp(b_age * (AGE - 40))` (estimated) or
 #'   `CL ~ (SEX == 1)^b_sex` (estimated effect of a category). Terms can be
-#'   multiplied: `CL ~ (WT / 70)^0.75 * (CRCL / 100)^b_crcl`.
+#'   multiplied: `CL ~ (WT / 70)^0.75 * (CRCL / 100)^b_crcl`. Covariates may
+#'   change within a subject: the value on a record applies from that record's
+#'   time until the next change (missing values are carried forward).
 #' @param correlated Logical; estimate correlations between the random effects.
+#' @param iov Character vector of parameters with log-normal inter-occasion
+#'   variability. Needs an `OCC` column in the data: the occasion of each
+#'   record, which applies from that record's time onwards. Each occasion of
+#'   each subject gets its own effect with standard deviation `omega_iov_<par>`.
 #' @param ka_faster Logical, oral models only. If `TRUE`, the typical KA is
 #'   constrained to be larger than the typical disposition rate (k = CL/V for
 #'   1-cmt, the fast rate alpha for 2-cmt) of a subject at the covariate
@@ -39,7 +45,7 @@
 pk_model <- function(structure = c("1cmt", "2cmt"), route = c("iv", "oral"),
                      iiv = NULL, error = c("proportional", "additive", "combined", "log"),
                      covariates = list(), correlated = FALSE,
-                     ka_faster = FALSE) {
+                     ka_faster = FALSE, iov = NULL) {
   structure <- match.arg(structure)
   route <- match.arg(route)
   error <- match.arg(error)
@@ -48,13 +54,15 @@ pk_model <- function(structure = c("1cmt", "2cmt"), route = c("iv", "oral"),
   bad <- setdiff(iiv, pars)
   if (length(bad)) stop("Unknown parameter(s) in `iiv`: ", paste(bad, collapse = ", "),
                         ". Parameters of this model: ", paste(pars, collapse = ", "), call. = FALSE)
+  bad <- setdiff(iov, pars)
+  if (length(bad)) stop("Unknown parameter(s) in `iov`: ", paste(bad, collapse = ", "), call. = FALSE)
   if (isTRUE(ka_faster) && route != "oral") stop("`ka_faster` applies only to oral models.", call. = FALSE)
   if (inherits(covariates, "formula")) covariates <- list(covariates)
   terms <- parse_covariates(covariates, pars)
   structure(list(structure = structure, route = route, parameters = pars,
                  iiv = unique(iiv), error = error, covariates = terms,
                  correlated = isTRUE(correlated) && length(unique(iiv)) > 1,
-                 ka_faster = isTRUE(ka_faster)),
+                 ka_faster = isTRUE(ka_faster), iov = unique(as.character(iov))),
             class = "bpk_model")
 }
 

@@ -50,6 +50,8 @@ check_prior_args <- function(mu, sd) {
 #' estimated covariate effects by their names (`b_wt = normal(...)`), the
 #' standard deviation of between-subject variability per parameter
 #' (`omega_CL = half_normal(...)`) or for all (`omega = half_normal(...)`),
+#' the same for inter-occasion variability (`omega_iov_CL`, `omega_iov`;
+#' default `half_normal(0.5)`),
 #' residual error (`sigma_add`, `sigma_prop`, or `sigma_log` for log-scale
 #' error) and the LKJ shape for correlations (`lkj = 2`). Anything not given
 #' gets a default, shown by [bpk_fit()] and stored in the fit.
@@ -88,7 +90,8 @@ resolve_priors <- function(model, priors, data_scale) {
   pars <- model$parameters
   terms <- model$covariates
   est <- terms$name[!is.na(terms$name)]
-  known <- c(pars, est, "omega", paste0("omega_", model$iiv),
+  iov <- if (is.null(model$iov)) character() else model$iov
+  known <- c(pars, est, "omega", paste0("omega_", model$iiv), "omega_iov", paste0("omega_iov_", iov),
              "sigma_add", "sigma_prop", "sigma_log", "lkj")
   bad <- setdiff(names(priors), known)
   if (length(bad)) {
@@ -137,6 +140,15 @@ resolve_priors <- function(model, priors, data_scale) {
     record(nm, "half_normal", 0, p$sd, p$source)
   }
 
+  iov_sd <- numeric(length(iov))
+  for (q in seq_along(iov)) {
+    nm <- paste0("omega_iov_", iov[q])
+    p <- if (!is.null(priors[[nm]])) take(nm, "half_normal", 0, 0.5, "half_normal")
+         else take("omega_iov", "half_normal", 0, 0.5, "half_normal")
+    iov_sd[q] <- p$sd
+    record(nm, "half_normal", 0, p$sd, p$source)
+  }
+
   sigma_sd <- c(1, 0.5)
   err <- model$error
   if (err %in% c("additive", "combined")) {
@@ -159,6 +171,6 @@ resolve_priors <- function(model, priors, data_scale) {
     record("correlation", "lkj", lkj, NA_real_, if (is.null(priors$lkj)) "default" else "user")
   }
   list(theta_mu = theta_mu, theta_sd = theta_sd, beta_mu = beta_mu, beta_sd = beta_sd,
-       omega_sd = omega_sd, sigma_sd = sigma_sd, lkj = lkj,
+       omega_sd = omega_sd, iov_sd = iov_sd, sigma_sd = sigma_sd, lkj = lkj,
        table = do.call(rbind, rows))
 }

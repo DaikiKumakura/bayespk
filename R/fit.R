@@ -8,9 +8,17 @@
 #' the model. `"."` is read as missing. Doses are records with `EVID == 1`
 #' (or `AMT > 0` when `EVID` is absent); observations are records with
 #' `EVID == 0`, `MDV != 1` and a non-missing `DV`. Observations at or before
-#' the first dose of a subject are dropped with a message. Not supported in
-#' this version: steady-state records, reset events, modelled rates,
-#' time-varying covariates and below-quantification records.
+#' the first dose of a subject are dropped with a message. `SS = 1` with `II`
+#' gives steady-state doses, `CENS = 1` marks observations below the
+#' quantification limit (Beal's M3) and `OCC` gives occasions for
+#' inter-occasion variability. Covariates may change within a subject.
+#' Not supported: reset events (EVID 3 or 4) and modelled rates.
+#'
+#' When covariates change over time or the model has inter-occasion
+#' variability, parameters are piecewise constant and the concentrations are
+#' computed exactly by stepping the compartment amounts through the events
+#' with matrix exponentials; this is slower than the closed-form
+#' superposition used otherwise.
 #'
 #' @param model A model from [pk_model()].
 #' @param data NONMEM-style data frame.
@@ -44,9 +52,12 @@ bpk_fit <- function(model, data, priors = NULL, chains = 4, iter = 2000,
   sdata <- stan_data(model, prep, pri, prior_only)
   init <- make_init(sdata, chains, seed)
   t0 <- Sys.time()
+  # With parameters that change over time all parameters are kept, so that
+  # predictions can be recomputed by the same Stan code (rstan::gqs).
+  drop <- if (sdata$tv == 1) c("theta_raw", "seg_par") else c("mu_raw", "theta_raw", "zbar", "u", "seg_par", "z_iov")
   sf <- rstan::sampling(stanmodels$popk, data = sdata, chains = chains, iter = iter,
                         warmup = warmup, cores = cores, seed = seed, init = init,
-                        pars = c("mu_raw", "theta_raw", "zbar", "u"), include = FALSE,
+                        pars = drop, include = FALSE,
                         control = list(adapt_delta = adapt_delta), ...)
   elapsed <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
   out <- structure(list(stanfit = sf, model = model, prep = prep, priors = pri$table,
@@ -67,7 +78,8 @@ stan_data <- function(model, prep, pri, prior_only) {
     k <- match(terms$param[j], pars)
     offset[, k] <- offset[, k] + terms$value[j] * cols[, j]
   }
-  list(
+  iov <- if (is.null(model$iov)) character() else model$iov
+  c(list(
     N = prep$N, ncmt = if (model$structure == "1cmt") 1L else 2L,
     oral = as.integer(model$route == "oral"), K = length(pars),
     n_obs = nrow(prep$obs), obs_id = as.integer(prep$obs$sid),
@@ -88,8 +100,88 @@ stan_data <- function(model, prep, pri, prior_only) {
     # Mean/deviation split for parameters with IIV except KA, whose individual
     # values are rarely well identified (benchmark-decouple.csv).
     decouple = array(as.integer(rep_len(getOption("bayespk.decouple", model$iiv != "KA"),
-                                        length(model$iiv))), length(model$iiv))
-  )
+                                        length(model$iiv))), length(model$iiv)),
+    n_iov = length(iov), iov_par = array(match(iov, pars), length(iov)),
+    prior_iov_sd = array(if (is.null(pri$iov_sd)) numeric() else pri$iov_sd, length(iov)),
+    want_ipred = 0L
+  ), segment_data(model, prep))
+}
+
+# Segments (piecewise-constant parameters) and the event list of each subject,
+# used when parameters change over time (prep$tv). Otherwise empty.
+segment_data <- function(model, prep) {
+  K <- length(model$parameters)
+  terms <- model$covariates
+  est <- !is.na(terms$name)
+  if (!isTRUE(prep$tv)) {
+    return(list(tv = 0L, n_seg = 0L, seg_id = integer(), seg_xbeta = matrix(0, 0, sum(est)),
+                seg_offset = matrix(0, 0, K), n_occ = 0L, seg_occ = integer(),
+                n_ev = 0L, ev_start = integer(), ev_end = integer(), ev_type = integer(),
+                ev_time = numeric(), ev_seg = integer(), ev_pseg = integer(), ev_amt = numeric(),
+                ev_rate = numeric(), ev_ii = numeric(), ev_obs = integer()))
+  }
+  seg <- prep$seg
+  cols <- covariate_columns(terms, seg)
+  offset <- matrix(0, nrow(seg), K)
+  for (j in which(!est)) {
+    k <- match(terms$param[j], model$parameters)
+    offset[, k] <- offset[, k] + terms$value[j] * cols[, j]
+  }
+  ev <- build_events(prep)
+  starts <- match(seq_len(prep$N), ev$sid)
+  ends <- length(ev$sid) + 1 - match(seq_len(prep$N), rev(ev$sid))
+  list(tv = 1L, n_seg = nrow(seg), seg_id = array(as.integer(seg$sid), nrow(seg)),
+       seg_xbeta = cols[, est, drop = FALSE], seg_offset = offset,
+       n_occ = as.integer(max(seg$occ)), seg_occ = array(as.integer(seg$occ), nrow(seg)),
+       n_ev = nrow(ev), ev_start = array(as.integer(starts), prep$N),
+       ev_end = array(as.integer(ends), prep$N), ev_type = array(as.integer(ev$type), nrow(ev)),
+       ev_time = array(ev$time, nrow(ev)), ev_seg = array(as.integer(ev$seg), nrow(ev)),
+       ev_pseg = array(as.integer(ev$pseg), nrow(ev)), ev_amt = array(ev$amt, nrow(ev)),
+       ev_rate = array(ev$rate, nrow(ev)), ev_ii = array(ev$ii, nrow(ev)),
+       ev_obs = array(as.integer(ev$obs), nrow(ev)))
+}
+
+# Event types: 0 parameter change, 1 dose (or infusion start), 2 infusion end,
+# 3 observation, 4 steady-state reset. A steady-state dose at time t becomes a
+# reset at t - II (state of the dose train at a dose, computed with the
+# parameters in effect at t) plus a regular dose at t, so that observations in
+# the interval before the dose see the same train as in the closed-form model.
+build_events <- function(prep) {
+  seg <- prep$seg
+  d <- prep$dose
+  o <- prep$obs
+  ev <- list()
+  add <- function(sid, time, type, amt = 0, rate = 0, ii = 0, obs = 0L, pt = time) {
+    ev[[length(ev) + 1]] <<- data.frame(sid = sid, time = time, type = type, amt = amt,
+                                        rate = rate, ii = ii, obs = obs, pt = pt)
+  }
+  ch <- seg[is.finite(seg$start), , drop = FALSE]
+  if (nrow(ch)) add(ch$sid, ch$start, 0L)
+  dur <- ifelse(d$rate > 0, d$amt / pmax(d$rate, 1e-300), 0)
+  ss <- d$ss_ii > 0
+  if (any(ss)) {
+    add(d$sid[ss], d$time[ss] - d$ss_ii[ss], 4L, d$amt[ss], d$rate[ss], d$ss_ii[ss], pt = d$time[ss])
+    inf <- ss & d$rate > 0
+    if (any(inf)) add(d$sid[inf], d$time[inf] - d$ss_ii[inf] + dur[inf], 2L, rate = d$rate[inf])
+  }
+  add(d$sid, d$time, 1L, d$amt, d$rate)
+  inf <- d$rate > 0
+  if (any(inf)) add(d$sid[inf], d$time[inf] + dur[inf], 2L, rate = d$rate[inf])
+  add(o$sid, o$time, 3L, obs = seq_len(nrow(o)))
+  ev <- do.call(rbind, ev)
+  # At equal times: parameter change, infusion end, steady-state reset, dose, observation.
+  tie <- c(1, 4, 2, 5, 3)[ev$type + 1]  # types 0, 1, 2, 3, 4
+  ev <- ev[order(ev$sid, ev$time, tie), , drop = FALSE]
+  seg_at <- function(sid, t) {
+    vapply(seq_along(sid), function(n) {
+      j <- which(seg$sid == sid[n] & seg$start <= t[n])
+      j[length(j)]
+    }, integer(1))
+  }
+  ev$seg <- seg_at(ev$sid, ev$time)
+  ev$pseg <- seg_at(ev$sid, ev$pt)
+  rownames(ev) <- NULL
+  ev
 }
 
 # Start near the prior location with small between-chain jitter.
@@ -120,7 +212,9 @@ make_init <- function(sdata, chains, seed) {
       omega = array(stats::runif(sdata$n_eta, 0.2, 0.4), sdata$n_eta),
       u = matrix(0, sdata$n_eta, sdata$N - 1),
       sigma = array(if (sdata$err == 1) 0.5 * stats::sd(sdata$dv) else 0.2,
-                    if (sdata$err == 3) 2 else 1)
+                    if (sdata$err == 3) 2 else 1),
+      omega_iov = array(stats::runif(sdata$n_iov, 0.1, 0.2), sdata$n_iov),
+      z_iov = matrix(0, sdata$n_occ, sdata$n_iov)
     )
     if (sdata$err == 3) init$sigma <- c(0.1 * stats::sd(sdata$dv), 0.2)
     if (sdata$corr == 1) init$L_corr <- diag(sdata$n_eta)
@@ -173,6 +267,11 @@ bpk_draws <- function(x) {
       cr[it, ch, ] <- R[t(pairs)]
     }
     pieces$cor <- cr
+  }
+  if (length(m$iov)) {
+    o <- arr("omega_iov")
+    dimnames(o)[[3]] <- paste0("omega_iov_", m$iov)
+    pieces$omega_iov <- o
   }
   s <- arr("sigma")
   dimnames(s)[[3]] <- switch(m$error, additive = "sigma_add", proportional = "sigma_prop",
